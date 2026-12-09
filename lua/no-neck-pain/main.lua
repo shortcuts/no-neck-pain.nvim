@@ -369,6 +369,64 @@ function main._on_win_change(p)
     end)
 end
 
+--- Closes the empty edge windows that `:restart` restores in place of the side windows.
+---
+---@return boolean: whether a side window has been closed.
+---@private
+function main.close_stale_sides()
+    local closed = false
+    local wins = vim.tbl_filter(function(win)
+        return not api.is_relative_window(win)
+    end, vim.api.nvim_tabpage_list_wins(vim.api.nvim_get_current_tabpage()))
+
+    if #wins < 2 then
+        return closed
+    end
+
+    local function col(win)
+        return vim.api.nvim_win_get_position(win)[2]
+    end
+
+    table.sort(wins, function(a, b)
+        return col(a) < col(b)
+    end)
+
+    for _, win in ipairs({ wins[1], wins[#wins] }) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        local is_empty = vim.api.nvim_buf_get_name(buf) == ""
+            and vim.bo[buf].buftype == ""
+            and not vim.bo[buf].modified
+            and vim.api.nvim_buf_line_count(buf) == 1
+            and vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1] == ""
+
+        if is_empty and #vim.api.nvim_tabpage_list_wins(vim.api.nvim_get_current_tabpage()) > 1 then
+            log.debug("SessionLoadPost", "closing stale side window %d", win)
+            closed = pcall(vim.api.nvim_win_close, win, true) or closed
+            -- closing the window keeps its listed buffer, a stray `[No Name]` in buffer lists
+            pcall(vim.api.nvim_buf_delete, buf, { force = true })
+        end
+    end
+
+    return closed
+end
+
+--- Enables the plugin again on a layout restored by `:restart` that holds stale side windows.
+---
+---@param scope string: caller of the method.
+---@return boolean: whether stale side windows were found and the plugin enabled again.
+---@private
+function main.restore_after_restart(scope)
+    state:set_active_tab(api.get_current_tab())
+
+    if not main.close_stale_sides() then
+        return false
+    end
+
+    main.enable(scope)
+
+    return true
+end
+
 --- On `:quit` of the last ordinary window, closes the side windows before Neovim decides whether
 --- it closes the window or exits, so `:quit` exits Neovim like it would without the plugin.
 ---

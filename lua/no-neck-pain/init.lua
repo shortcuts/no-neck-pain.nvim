@@ -3,6 +3,7 @@ local log = require("no-neck-pain.util.log")
 local api = require("no-neck-pain.util.api")
 local config = require("no-neck-pain.config")
 local helpers = require("no-neck-pain.util.helpers")
+local event = require("no-neck-pain.util.event")
 
 local NoNeckPain = {}
 
@@ -184,6 +185,11 @@ function NoNeckPain.setup(opts)
     vim.api.nvim_create_autocmd({ "SessionLoadPost" }, {
         callback = function()
             vim.schedule(function()
+                -- `:restart` keeps the side windows as plain splits, which only exist if the plugin was on.
+                if event.restarted() and main.restore_after_restart("SessionLoadPost:restart") then
+                    return
+                end
+
                 local state_ref = _G.NoNeckPain.state
                 if state_ref and state_ref.enabled and state_ref:is_active_tab_registered() then
                     state_ref:scan_layout("SessionLoadPost")
