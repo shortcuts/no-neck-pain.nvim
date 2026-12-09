@@ -1,4 +1,11 @@
 <a name="0.2.3"></a>
+## [3.0.8](https://github.com/shortcuts/no-neck-pain.nvim/compare/v3.0.7...v3.0.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* **restart:** remove stalled buffer ([#534](https://github.com/shortcuts/no-neck-pain.nvim/issues/534)) ([a114535](https://github.com/shortcuts/no-neck-pain.nvim/commit/a11453575717e1c4c3d30b56baa13bd43a092ff7))
+
 ## [3.0.7](https://github.com/shortcuts/no-neck-pain.nvim/compare/v3.0.6...v3.0.7) (2026-11-15)
 
 
