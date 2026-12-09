@@ -661,4 +661,82 @@ T["regression: toggling the scratch pad off keeps curr's buffer"] = function()
     )
 end
 
+T["regression #533: :restart keeps the plugin enabled without stale side windows"] = function()
+    child.set_size(10, 80)
+    child.lua(
+        [[require('no-neck-pain').setup({ width = 40, buffers = { right = { enabled = false } } })]]
+    )
+    child.cmd("e Makefile")
+    child.nnp()
+    child.wait()
+
+    Helpers.expect.equality(#child.get_wins_in_tab(), 2)
+
+    child.cmd("mksession! deps/restart.vim")
+
+    child.restart({ "-u", "scripts/minimal_init.lua" })
+    child.set_size(10, 80)
+    child.lua([[
+        require('no-neck-pain').setup({ width = 40, buffers = { right = { enabled = false } } })
+        -- `v:startreason` is read-only, `:restart` is the only way to set it
+        require('no-neck-pain.util.event').restarted = function() return true end
+    ]])
+
+    child.cmd("source deps/restart.vim")
+    child.wait()
+
+    Helpers.expect.equality(#child.get_wins_in_tab(), 2)
+    Helpers.expect.state(child, "enabled", true)
+
+    child.nnp()
+    child.wait()
+
+    Helpers.expect.state(child, "enabled", false)
+    Helpers.expect.equality(#child.get_wins_in_tab(0), 1)
+    Helpers.expect.equality(
+        child.lua_get(
+            [[#vim.tbl_filter(function(b) return vim.bo[b].buflisted and vim.api.nvim_buf_get_name(b) == "" end, vim.api.nvim_list_bufs())]]
+        ),
+        0
+    )
+end
+
+T["regression #533: :restart with enableOnVimEnter does not track the replaced windows"] = function()
+    child.restart({ "-u", "scripts/init_vim_enter.lua", "Makefile" })
+    child.set_size(10, 200)
+    child.wait(200)
+
+    Helpers.expect.equality(#child.get_wins_in_tab(), 3)
+
+    child.cmd("mksession! deps/restart.vim")
+
+    child.restart({ "-u", "scripts/init_vim_enter.lua", "Makefile" })
+    child.set_size(10, 200)
+    child.wait(200)
+    child.lua([[require('no-neck-pain.util.event').restarted = function() return true end]])
+
+    child.cmd("source deps/restart.vim")
+    child.wait(200)
+
+    Helpers.expect.equality(#child.get_wins_in_tab(), 3)
+    Helpers.expect.state(child, "enabled", true)
+
+    child.nnp()
+    child.wait()
+
+    Helpers.expect.state(child, "enabled", false)
+    Helpers.expect.equality(#child.get_wins_in_tab(0), 1)
+    Helpers.expect.equality(
+        child.lua_get(
+            [[#vim.tbl_filter(function(b) return vim.bo[b].buflisted and vim.api.nvim_buf_get_name(b) == "" end, vim.api.nvim_list_bufs())]]
+        ),
+        0
+    )
+
+    child.nnp()
+    child.wait()
+
+    Helpers.expect.equality(#child.get_wins_in_tab(), 3)
+end
+
 return T

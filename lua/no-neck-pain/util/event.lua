@@ -22,6 +22,14 @@ function event.session_loading()
     return vim.g.SessionLoad ~= nil
 end
 
+--- determines if this server was started by `:restart`.
+---
+---@return boolean
+---@private
+function event.restarted()
+    return vim.v.startreason == "restart"
+end
+
 --- skips the event if:
 --- - the plugin is not enabled
 --- - the current window is a relative window
