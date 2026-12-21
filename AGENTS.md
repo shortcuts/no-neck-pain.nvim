@@ -103,6 +103,8 @@ Side windows must not conflict with these layouts. See @tests/test_integrations.
 
 ## Testing Expectations
 
+Before you commit, drive the change in a real Nvim with the `verify` skill (`.claude/skills/verify/SKILL.md`). The unit tests stub `:restart`, and the skill does not.
+
 Tests must cover logic related to:
 
 * layout creation
