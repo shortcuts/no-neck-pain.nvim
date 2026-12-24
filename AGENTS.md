@@ -132,6 +132,10 @@ Any behavioral change requires updating:
 
 Documentation must reflect actual runtime behavior.
 
+## Website
+
+`site/` is the page at https://no-neck-pain.shrtcts.fr. `.github/workflows/pages.yml` deploys it on a push to `main`. Its facts come from `README.md`: update both when a command, default or supported version changes.
+
 ## Change Policy
 
 Agents must:

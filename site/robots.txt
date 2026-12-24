@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://no-neck-pain.shrtcts.fr/sitemap.xml

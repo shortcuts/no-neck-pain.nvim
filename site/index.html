@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>no-neck-pain.nvim: center your code in Neovim</title>
+<meta name="description" content="A Neovim plugin that centers the current buffer on wide screens. It adds an empty window on each side and leaves splits, tabs and keymaps alone.">
+<link rel="canonical" href="https://no-neck-pain.shrtcts.fr/">
+<meta name="theme-color" content="#20262d">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="no-neck-pain.nvim">
+<meta property="og:title" content="no-neck-pain.nvim: center your code in Neovim">
+<meta property="og:description" content="Adds an empty window on each side of your code, so it sits in the middle of the screen.">
+<meta property="og:url" content="https://no-neck-pain.shrtcts.fr/">
+<meta property="og:image" content="https://no-neck-pain.shrtcts.fr/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://no-neck-pain.shrtcts.fr/#website","name":"no-neck-pain.nvim","url":"https://no-neck-pain.shrtcts.fr/","inLanguage":"en"},
+{"@type":"SoftwareSourceCode","name":"no-neck-pain.nvim","description":"Neovim plugin that centers the current buffer on wide screens.","url":"https://no-neck-pain.shrtcts.fr/","codeRepository":"https://github.com/shortcuts/no-neck-pain.nvim","programmingLanguage":"Lua","runtimePlatform":"Neovim 0.10 or later","license":"https://opensource.org/license/mit","author":{"@type":"Person","name":"Clément Vannicatte","alternateName":"shortcuts","url":"https://shrtcts.fr/"}}]}
+</script>
+<style>
+@font-face{font-family:"Instrument Sans";font-weight:400 700;src:url(instrument-sans.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fira Code";font-weight:300 700;src:url(fira-code.woff2) format("woff2");font-display:swap}
+/* The colours of the editor in the screenshots: the code is the page, the side windows are its margins. */
+:root{--ground:#20262d;--side:#191e22;--ink:#e3e9ef;--soft:#a9b5c1;--line:#3a434d;--shot:#1c2128;--on:#6cb6ff;color-scheme:dark}
+*{box-sizing:border-box}
+html{overflow-x:clip;background:var(--side);color:var(--ink);font:17px/1.55 "Instrument Sans",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:1120px;padding:0 60px;background:var(--ground);min-height:100vh}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
+code,pre,.cmd{font-family:"Fira Code",monospace;font-variant-ligatures:none}
+code{font-size:.9em}
+h1,h2,h3,p,dl,dd,pre,figure{margin:0}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:28px 0}
+header strong{font-weight:600}
+nav{display:flex;gap:24px}
+nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+h1{font-size:clamp(44px,6.1vw,76px);line-height:1;letter-spacing:-.036em;word-spacing:.05em;font-weight:600;margin-top:64px;text-wrap:balance}
+.lead{font-size:21px;line-height:1.45;max-width:33em;margin-top:22px;color:var(--soft);text-wrap:pretty}
+.shot{margin-top:36px}
+.frame{display:grid;outline:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--shot)}
+.frame img{grid-area:1/1;display:block;width:100%;height:auto}
+.frame .on{transition:opacity .28s ease-out}
+.shot:not(:has(:checked)) .on{opacity:0}
+/* Off, the page sits at the left edge like the code does. On, its margins open and it moves to the centre. */
+html{transition:background-color .45s ease-out}body{transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+html:not(:has(#nnp:checked)){background:var(--ground)}
+html:not(:has(#nnp:checked)) body{transform:translateX(calc(50% - 50vw))}
+.toggle{display:inline-flex;align-items:center;gap:12px;margin-bottom:14px;cursor:pointer;min-height:44px}
+.toggle input{appearance:none;width:42px;height:24px;margin:0;border:1.5px solid var(--ink);border-radius:12px;cursor:pointer;display:grid;align-items:center;padding:0 3px}
+.toggle input::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--ink);transition:transform .2s ease-out}
+.toggle input:checked{background:var(--on);border-color:var(--on)}
+.toggle input:checked::before{background:var(--ground);transform:translateX(18px)}
+section{display:grid;grid-template-columns:280px minmax(0,1fr);gap:40px;padding-top:104px}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.025em;font-weight:600}
+.rows>div{border-top:1px solid var(--line);padding:18px 0 20px}
+.rows>div:first-child{border-top:0;padding-top:4px}
+dt,h3{font-size:17px;font-weight:600;margin:0}
+dd,.rows p{color:var(--soft);max-width:38em}
+.block{position:relative}
+.block+.block{margin-top:22px}
+.block h3{margin-bottom:8px}
+pre{background:var(--side);border-radius:8px;padding:16px 84px 16px 18px;font-size:14.5px;line-height:1.6;overflow-x:auto}
+button{position:absolute;right:8px;bottom:9px;min-height:36px;padding:0 12px;border:0;border-radius:6px;background:var(--side);color:var(--ink);font:500 14px "Instrument Sans",sans-serif;cursor:pointer}
+button:hover{background:var(--line)}
+.cmds{display:grid;grid-template-columns:max-content 1fr;gap:0}
+.cmds dt{padding-right:32px}
+.cmds>*{padding:11px 0;border-top:1px solid var(--line)}
+.cmds>:nth-child(-n+2){border-top:0;padding-top:4px}
+.cmds dt{font:500 15px/1.75 "Fira Code",monospace;font-variant-ligatures:none}
+.pads{padding-top:104px}
+.pads img{outline:1px solid var(--line);display:block;width:100%;height:auto;border-radius:8px}
+figcaption{margin-top:14px;color:var(--soft)}
+footer{margin-top:112px;border-top:1px solid var(--line);padding:24px 0 40px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--soft)}
+@media(max-width:1240px){body{padding:0 40px}}
+@media(max-width:760px){
+body{padding:0 20px}html{font-size:16px}
+header{padding:20px 0}nav{gap:18px}
+h1{margin-top:44px}.lead{font-size:18px;margin-top:18px}
+.shot{margin:24px -20px 0}.frame{border-radius:0}.toggle{margin-left:20px}
+section{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:72px}
+.pads{padding-top:72px;margin:0 -20px}.pads img{border-radius:0}figcaption{padding:0 20px}
+.cmds{grid-template-columns:minmax(0,1fr)}.cmds dt{padding-bottom:0}.cmds dd{border:0;padding-top:0}.cmds>:nth-child(2){padding-top:0}
+pre{font-size:13px;padding-right:18px;padding-bottom:52px}
+footer{margin-top:80px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<strong>no-neck-pain.nvim</strong>
+<nav aria-label="Page and project links"><a href="#install">Install</a><a href="https://github.com/shortcuts/no-neck-pain.nvim/wiki">Docs</a><a href="https://github.com/shortcuts/no-neck-pain.nvim">GitHub</a></nav>
+</header>
+<main>
+<h1>Center your code in Neovim.</h1>
+<p class="lead">On a wide screen, your code starts at the far left. This plugin opens an empty window on each side of it, so you look straight ahead.</p>
+
+<figure class="shot">
+<label class="toggle"><input type="checkbox" role="switch" id="nnp" checked><span class="cmd">:NoNeckPain</span></label>
+<div class="frame">
+<img class="off" src="off.webp" width="1400" height="755" alt="Neovim without the plugin: a Lua file starts at the left edge and the right side of the screen is empty.">
+<img class="on" src="on.webp" width="1400" height="755" alt="Neovim with the plugin on: the same file sits in the middle, between two darker empty windows.">
+</div>
+</figure>
+
+<section aria-labelledby="what">
+<h2 id="what">What it does</h2>
+<dl class="rows">
+<div><dt>Works without configuration</dt><dd>Install it and run <code>:NoNeckPain</code>. Run it again to go back to your normal layout.</dd></div>
+<div><dt>Leaves your setup alone</dt><dd>It adds padding windows. Your splits, tabs and keymaps stay as they were.</dd></div>
+<div><dt>Stays centered</dt><dd>The layout follows splits, vsplits, tabs and terminal resizes.</dd></div>
+<div><dt>Makes room for file trees</dt><dd>neo-tree, nvim-tree, the snacks explorer, aerial, outline, neotest and nvim-dap-ui <a href="https://github.com/shortcuts/no-neck-pain.nvim/wiki/Integrations">work next to it</a>.</dd></div>
+</dl>
+</section>
+
+<figure class="pads">
+<img src="pads.webp" width="1600" height="855" loading="lazy" alt="The two side windows used as scratch pads: a todo list on the left, notes on the right, code in the middle.">
+<figcaption>The side windows can also hold notes. Each one saves to a file you choose. <a href="https://github.com/shortcuts/no-neck-pain.nvim/wiki/Showcase#side-buffers-as-scratch-pads">Set up scratch pads</a></figcaption>
+</figure>
+
+<section aria-labelledby="install">
+<h2 id="install">Install</h2>
+<div>
+<div class="block"><h3>lazy.nvim</h3><pre tabindex="0"><code>{ "shortcuts/no-neck-pain.nvim", version = "*" }</code></pre></div>
+<div class="block"><h3>packer.nvim</h3><pre tabindex="0"><code>use({ "shortcuts/no-neck-pain.nvim", tag = "*" })</code></pre></div>
+<div class="block"><h3>vim-plug</h3><pre tabindex="0"><code>Plug 'shortcuts/no-neck-pain.nvim', { 'tag': '*' }</code></pre></div>
+<div class="block"><h3>nixvim</h3><pre tabindex="0"><code>plugins.no-neck-pain.enable = true;</code></pre></div>
+</div>
+</section>
+
+<section aria-labelledby="commands">
+<h2 id="commands">Commands</h2>
+<dl class="cmds">
+<dt>:NoNeckPain</dt><dd>Turn it on or off</dd>
+<dt>:NoNeckPainResize 120</dt><dd>Set the width of the centered window</dd>
+<dt>:NoNeckPainWidthUp</dt><dd>5 columns wider</dd>
+<dt>:NoNeckPainWidthDown</dt><dd>5 columns narrower</dd>
+<dt>:NoNeckPainToggleLeftSide</dt><dd>Open or close the left window</dd>
+<dt>:NoNeckPainToggleRightSide</dt><dd>Open or close the right window</dd>
+<dt>:NoNeckPainScratchPad</dt><dd>Turn the side windows into notes</dd>
+</dl>
+</section>
+
+<section aria-labelledby="questions">
+<h2 id="questions">Questions</h2>
+<div class="rows">
+<div><h3>How do I center Neovim when it starts?</h3><p>Set <code>autocmds = { enableOnVimEnter = true }</code> in <code>setup()</code>. If you use a dashboard, set it to <code>"safe"</code>.</p></div>
+<div><h3>How wide is the centered window?</h3><p>100 columns by default. Set <code>width</code> to a number, <code>"textwidth"</code> or <code>"colorcolumn"</code>.</p></div>
+<div><h3>Why do the side windows not open?</h3><p>Your terminal is narrower than <code>width</code>, or each side would get fewer than 10 columns. Lower <code>width</code> or <code>minSideBufferWidth</code>.</p></div>
+<div><h3>Is it a zen mode?</h3><p>Only the centering part. It does not hide the statusline, the line numbers or your other windows.</p></div>
+<div><h3>Which Neovim versions work?</h3><p>0.10 and later. Two frozen branches cover older versions: <a href="https://github.com/shortcuts/no-neck-pain.nvim/tree/2.x">2.x</a> for 0.9, and <a href="https://github.com/shortcuts/no-neck-pain.nvim/tree/1.x">1.x</a> for 0.7 and 0.8.</p></div>
+</div>
+</section>
+</main>
+<footer><span>MIT licence</span><span>Made by <a href="https://shrtcts.fr/">shortcuts</a></span></footer>
+<script>
+const t = document.getElementById('nnp');
+// Shows the problem first, then turns on once, unless the visitor acts or prefers no motion.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  t.checked = false;
+  const on = setTimeout(() => { t.checked = true; }, 1600);
+  t.addEventListener('change', () => clearTimeout(on));
+}
+for (const pre of document.querySelectorAll('pre')) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = 'Copy';
+  b.setAttribute('aria-label', 'Copy the ' + pre.previousElementSibling.textContent + ' snippet');
+  b.onclick = async () => {
+    try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(pre); b.textContent = 'Selected'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 1500);
+  };
+  pre.after(b);
+}
+</script>
+</body>
+</html>
