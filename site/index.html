@@ -41,6 +41,12 @@ nav{display:flex;gap:24px}
 nav a{text-decoration:none}nav a:hover{text-decoration:underline}
 h1{font-size:clamp(44px,6.1vw,76px);line-height:1;letter-spacing:-.036em;word-spacing:.05em;font-weight:600;margin-top:64px;text-wrap:balance}
 .lead{font-size:21px;line-height:1.45;max-width:33em;margin-top:22px;color:var(--soft);text-wrap:pretty}
+.go{margin-top:28px}
+/* The button does what the plugin does: its side windows open on hover, and its text stays in the middle. */
+.gh{display:inline-flex;align-items:center;gap:10px;min-height:48px;text-decoration:none;font-weight:600;padding:0 26px;border-radius:8px;outline:1px solid var(--line);background:linear-gradient(var(--line),var(--line)) center/calc(100% - 20px) 100% no-repeat var(--side);transition:background-size .3s cubic-bezier(.2,.8,.2,1)}
+.gh svg{fill:currentColor}
+.gh:hover{background-size:calc(100% - 40px) 100%}
+.gh:focus-visible{outline:2px solid var(--ink)}
 .shot{margin-top:36px}
 .frame{display:grid;outline:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--shot)}
 .frame img{grid-area:1/1;display:block;width:100%;height:auto}
@@ -94,11 +100,12 @@ footer{margin-top:80px}
 <body>
 <header>
 <strong>no-neck-pain.nvim</strong>
-<nav aria-label="Page and project links"><a href="#install">Install</a><a href="https://github.com/shortcuts/no-neck-pain.nvim/wiki">Docs</a><a href="https://github.com/shortcuts/no-neck-pain.nvim">GitHub</a></nav>
+<nav aria-label="Page and project links"><a href="#install">Install</a><a href="https://github.com/shortcuts/no-neck-pain.nvim/wiki">Docs</a></nav>
 </header>
 <main>
 <h1>Center your code in Neovim.</h1>
 <p class="lead">On a wide screen, your code starts at the far left. This plugin opens an empty window on each side of it, so you look straight ahead.</p>
+<p class="go"><a class="gh" href="https://github.com/shortcuts/no-neck-pain.nvim"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.400-1.400-1.800-1.400-1.800-1-.7.1-.7.1-.7 1.200 0 1.900 1.200 1.900 1.200 1 1.800 2.800 1.300 3.500 1 0-.8.4-1.300.7-1.600-2.700-.3-5.500-1.300-5.500-6 0-1.200.5-2.300 1.300-3.100-.2-.4-.6-1.600 0-3.200 0 0 1-.3 3.400 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.6 1.600.2 2.800 0 3.200.9.8 1.300 1.900 1.300 3.200 0 4.600-2.800 5.600-5.500 5.900.5.4.9 1 .9 2.200v3.300c0 .3.1.7.8.6A12 12 0 0 0 12 .3"/></svg>View on GitHub</a></p>
 
 <figure class="shot">
 <label class="toggle"><input type="checkbox" role="switch" id="nnp" checked><span class="cmd">:NoNeckPain</span></label>
