@@ -7,7 +7,7 @@ fi
 git clone $DEPTH https://github.com/MunifTanjim/nui.nvim deps/nui
 git clone $DEPTH https://github.com/antoinemadec/FixCursorHold.nvim deps/fixcursorhold
 git clone $DEPTH https://github.com/b0o/incline.nvim deps/incline
-git clone https://github.com/echasnovski/mini.nvim deps/mini.nvim --branch stable
+git clone https://github.com/nvim-mini/mini.nvim deps/mini.nvim --branch stable
 git clone $DEPTH https://github.com/hedyhli/outline.nvim deps/outline
 git clone $DEPTH https://github.com/mfussenegger/nvim-dap deps/nvimdap
 git clone $DEPTH https://github.com/nvim-lua/plenary.nvim deps/plenary

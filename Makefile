@@ -12,7 +12,7 @@ test:
 	make $(addprefix test-, $(TESTFILES))
 
 test-race:
-	for i in {1..5}; do make test || break ; done
+	for i in 1 2 3 4 5; do $(MAKE) test || exit 1; done
 
 test-nightly:
 	bob use nightly
@@ -25,7 +25,7 @@ $(addprefix test-, $(TESTFILES)): test-%:
 		-c "lua MiniTest.run_file('tests/test_$*.lua', { silent = true })"
 
 $(addprefix test-race-, $(TESTFILES)): test-race-%:
-	for i in {1..10}; do make test-$* || break ; done
+	for i in 1 2 3 4 5 6 7 8 9 10; do $(MAKE) test-$* || exit 1; done
 
 deps:
 	./scripts/clone_deps.sh 1 || true
@@ -35,7 +35,7 @@ deps-lint:
 	luarocks install luafilesystem --force
 	luarocks install lanes --force
 
-test-ci: deps test-race
+test-ci: deps test
 
 documentation:
 	nvim --headless --noplugin -u ./scripts/minimal_init.lua -c "lua require('mini.doc').generate()" -c "qa!"

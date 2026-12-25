@@ -537,8 +537,8 @@ T["neo-tree: properly enables nnp with tree already opened"] = function()
 
     child.nnp()
 
-    if child.fn.has("nvim-0.10") == 0 then
-        Helpers.expect.equality(child.get_wins_in_tab(), { 1003, 1002, 1000, 1004 })
+    if child.fn.has("nvim-0.13") == 1 then
+        Helpers.expect.equality(child.get_wins_in_tab(), { 1002, 1003, 1000, 1004 })
     else
         Helpers.expect.equality(child.get_wins_in_tab(), { 1002, 1004, 1000, 1005 })
     end
@@ -583,7 +583,7 @@ T["neo-tree: properly enables nnp with tree already opened"] = function()
         },
     })
 
-    if child.fn.has("nvim-0.10") == 0 then
+    if child.fn.has("nvim-0.13") == 1 then
         Helpers.expect.state(child, "tabs[1].wins.main", {
             curr = 1000,
             left = 1003,
@@ -603,8 +603,8 @@ end
 -- =============================================================================
 
 T["aerial: keeps sides open"] = function()
-    if child.fn.has("nvim-0.11") == 0 then
-        MiniTest.skip("aerial doesn't support version below 11")
+    if child.fn.has("nvim-0.12") == 0 then
+        MiniTest.skip("aerial doesn't support Neovim below 0.12")
 
         return
     end

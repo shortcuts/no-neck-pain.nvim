@@ -543,6 +543,8 @@ end
 
 T["Disable: relative window doesn't prevent quitting nvim"] = function()
     child.restart({ "-u", "scripts/init_with_incline.lua" })
+    -- incline opens its float asynchronously, the window ids below depend on it being there first
+    child.lua([[vim.wait(5000, function() return vim.api.nvim_win_is_valid(1002) end)]])
     child.lua([[ require('no-neck-pain').setup({width=50}) ]])
     child.nnp()
 

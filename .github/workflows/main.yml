@@ -7,17 +7,17 @@ on:
     types: [opened, synchronize]
 
 concurrency:
-  group: github.head_ref
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
     runs-on: ubuntu-latest
     name: lint
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: JohnnyMorganz/stylua-action@v4
+      - uses: JohnnyMorganz/stylua-action@v5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     name: documentation
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
@@ -35,7 +35,7 @@ jobs:
         uses: rhysd/action-setup-vim@v1
         with:
           neovim: true
-          version: v0.11.3
+          version: v0.13.0
 
       - name: generate documentation
         run: make documentation-ci
@@ -50,22 +50,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     strategy:
+      fail-fast: false
       matrix:
-        neovim_version: ['v0.10.4', 'v0.11.7', 'v0.12.0']
+        neovim_version: ['v0.10.4', 'v0.11.7', 'v0.12.7', 'v0.13.0']
 
     steps:
-      - uses: actions/checkout@v4
-
-      - run: date +%F > todays-date
-
-      - name: restore cache for today's nightly.
-        uses: actions/cache@v4
-        with:
-          path: _neovim
-          key: ${{ runner.os }}-x64-${{ hashFiles('todays-date') }}
+      - uses: actions/checkout@v7
 
       - name: restore luals cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .ci/lua-ls
           key: ${{ hashFiles('.luals-version') }}
@@ -97,18 +90,10 @@ jobs:
     continue-on-error: true
 
     steps:
-      - uses: actions/checkout@v4
-
-      - run: date +%F > todays-date
-
-      - name: restore cache for today's nightly.
-        uses: actions/cache@v4
-        with:
-          path: _neovim
-          key: ${{ runner.os }}-x64-${{ hashFiles('todays-date') }}
+      - uses: actions/checkout@v7
 
       - name: restore luals cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .ci/lua-ls
           key: ${{ hashFiles('.luals-version') }}
@@ -138,9 +123,9 @@ jobs:
       - tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
           release-type: simple
