@@ -1,4 +1,11 @@
 <a name="0.2.3"></a>
+## [3.0.9](https://github.com/shortcuts/no-neck-pain.nvim/compare/v3.0.8...v3.0.9) (2026-12-25)
+
+
+### Bug Fixes
+
+* toggle the scratch pad off on Neovim 0.10 ([7fcabdf](https://github.com/shortcuts/no-neck-pain.nvim/commit/7fcabdf17d6c1ce4b65d31715d89e3f402585368))
+
 ## [3.0.8](https://github.com/shortcuts/no-neck-pain.nvim/compare/v3.0.7...v3.0.8) (2026-12-09)
 
 
