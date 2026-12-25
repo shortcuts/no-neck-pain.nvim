@@ -87,7 +87,7 @@ function api.debounce(context, callback, timeout)
         timer_stop_close(debouncer.timer)
     end
 
-    local timer = vim.loop.new_timer()
+    local timer = vim.uv.new_timer()
     debouncer.timer = timer
     -- Flag to track if a reschedule is needed while callback is executing
     debouncer.reschedule = false

@@ -38,7 +38,6 @@ function main.toggle_scratch_pad()
     for _, side in pairs(constants.SIDES) do
         local id = state:get_side_id(side)
         if id ~= nil and vim.api.nvim_win_is_valid(id) then
-            vim.api.nvim_set_current_win(id)
             ui.init_scratch_pad(side, id, current_state)
         end
     end
