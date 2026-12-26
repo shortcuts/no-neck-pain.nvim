@@ -99,7 +99,7 @@ The plugin must remain compatible with common UI plugins, including:
 * outline / symbol panels
 * sidebars created by other plugins
 
-Side windows must not conflict with these layouts. See @tests/test_integrations.lua
+Side windows must not conflict with these layouts. See `tests/test_integrations.lua`.
 
 ## Testing Expectations
 
